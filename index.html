@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fund your new account — demo</title>
+    <style>
+      :root {
+        --ink: #1b2330;
+        --muted: #6b7280;
+        --brand: #2f6df6;
+        --brand-dark: #1f53c9;
+        --ok: #157f4b;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: var(--ink);
+        background: #f3f5f9;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        padding: 24px;
+      }
+      .card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 12px 40px rgba(16, 32, 64, 0.12);
+        max-width: 420px;
+        width: 100%;
+        padding: 32px;
+        text-align: center;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--brand);
+        background: #eaf1ff;
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-bottom: 16px;
+      }
+      h1 { font-size: 22px; margin: 0 0 8px; }
+      p { color: var(--muted); margin: 0 0 24px; }
+      .balance {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 24px;
+      }
+      .balance strong { color: var(--ink); font-size: 15px; }
+      button.fund {
+        appearance: none;
+        border: 0;
+        cursor: pointer;
+        background: var(--brand);
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+        padding: 14px 24px;
+        border-radius: 10px;
+        width: 100%;
+        transition: background 150ms ease;
+      }
+      button.fund:hover { background: var(--brand-dark); }
+      .fine { font-size: 12px; color: var(--muted); margin-top: 16px; }
+      #status { margin-top: 20px; font-weight: 600; min-height: 22px; }
+      #status.ok { color: var(--ok); }
+      #status.err { color: #b42318; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <span class="badge">New account</span>
+      <h1>Don't forget to fund your new checking account</h1>
+      <p>Make your opening deposit in under a minute — connect your current bank and we'll move it over.</p>
+      <div class="balance">Current balance: <strong>$0.00</strong></div>
+
+      <button
+        class="fund"
+        data-plaid-fund-trigger
+        data-userid="demo_acct_001"
+        data-legal-name="Jane Customer"
+        data-amount="25.00"
+        data-description="Fund Acct"
+        data-account-name="New Checking x4321"
+        data-routing="011000015"
+      >
+        Fund now
+      </button>
+
+      <div id="status"></div>
+      <div class="fine">Sandbox demo · use <code>user_good</code> / <code>pass_good</code> in Plaid Link.</div>
+    </div>
+
+    <script>
+      // Point the embed at your backend. Local dev default:
+      window.PLAID_FUND_API = "http://localhost:8787";
+
+      var status = document.getElementById("status");
+      document.addEventListener("plaidfund:success", function (e) {
+        status.className = "ok";
+        status.textContent =
+          "✅ Funding $" + e.detail.amount + " — status: " + e.detail.status;
+      });
+      document.addEventListener("plaidfund:error", function (e) {
+        status.className = "err";
+        var d = e.detail || {};
+        status.textContent =
+          "⚠️ " + (d.reason || d.message || "Something went wrong");
+      });
+    </script>
+    <script src="./plaid-fund-embed.js"></script>
+  </body>
+</html>
