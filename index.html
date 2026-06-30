@@ -66,6 +66,34 @@
         transition: background 150ms ease;
       }
       button.fund:hover { background: var(--brand-dark); }
+      .amount-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+        text-align: left;
+        margin: 0 0 6px;
+      }
+      .amount-row {
+        display: flex;
+        align-items: center;
+        border: 1.5px solid #d6dbe4;
+        border-radius: 10px;
+        padding: 0 14px;
+        margin-bottom: 18px;
+      }
+      .amount-row:focus-within { border-color: var(--brand); }
+      .amount-currency { font-size: 20px; font-weight: 700; color: var(--ink); }
+      .amount-input {
+        border: 0;
+        outline: 0;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--ink);
+        padding: 12px 8px;
+        width: 100%;
+        background: transparent;
+      }
       .fine { font-size: 12px; color: var(--muted); margin-top: 16px; }
       #status { margin-top: 20px; font-weight: 600; min-height: 22px; }
       #status.ok { color: var(--ok); }
@@ -78,6 +106,22 @@
       <h1>Don't forget to fund your new checking account</h1>
       <p>Make your opening deposit in under a minute — connect your current bank and we'll move it over.</p>
       <div class="balance">Current balance: <strong>$0.00</strong></div>
+
+      <label class="amount-label" for="fundAmount">Amount to deposit</label>
+      <div class="amount-row">
+        <span class="amount-currency">$</span>
+        <input
+          id="fundAmount"
+          class="amount-input"
+          type="number"
+          inputmode="decimal"
+          min="1"
+          step="0.01"
+          value="100"
+          data-plaid-fund-amount
+          aria-label="Amount to deposit"
+        />
+      </div>
 
       <button
         class="fund"
@@ -92,7 +136,7 @@
         Fund now
       </button>
 
-      <div id="status"></div>
+      <div id="status" data-plaid-fund-status></div>
       <div class="fine">Sandbox demo · use <code>user_good</code> / <code>pass_good</code> in Plaid Link.</div>
     </div>
 

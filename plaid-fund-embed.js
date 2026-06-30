@@ -1,5 +1,5 @@
 (function () {
-  const BUILD = "2026-06-30-a";
+  const BUILD = "2026-06-30-b";
   console.log("[PF] plaid-fund-embed.js loaded, build:", BUILD);
 
   // The Plaid Link drop-in. Loaded on demand the first time a button is clicked.
@@ -143,13 +143,44 @@
   };
 
   // --- Auto-wire [data-plaid-fund-trigger] buttons ---------------------------
+  // <input data-plaid-fund-amount type="number" value="100">   <- member types amount
   // <button data-plaid-fund-trigger
   //         data-userid="acct_123"
   //         data-legal-name="Jane Customer"
-  //         data-amount="25.00"
+  //         data-amount="25.00"               <- fallback if no amount input
+  //         data-amount-input="#myAmount"     <- optional: explicit input selector
   //         data-account-name="New Checking"
   //         data-routing="011000015"
   //         data-api="https://plaid-fund-api.you.workers.dev">Fund now</button>
+  // <p data-plaid-fund-status></p>            <- embed writes success/error here
+
+  // Resolve the funding amount at click time: a linked amount input wins over
+  // the static data-amount fallback.
+  function resolveAmount(el) {
+    let input = null;
+    if (el.dataset.amountInput) input = document.querySelector(el.dataset.amountInput);
+    if (!input) {
+      const scope = el.closest("[data-plaid-fund]") || document;
+      input = scope.querySelector("[data-plaid-fund-amount]");
+    }
+    if (input && input.value != null && String(input.value).trim() !== "") {
+      const cleaned = String(input.value).replace(/[^0-9.]/g, "");
+      if (cleaned) return cleaned;
+    }
+    return el.dataset.amount;
+  }
+
+  // Find a status element to render success/error into (no inline JS needed).
+  function findStatus(el) {
+    const scope = el.closest("[data-plaid-fund]") || document;
+    return scope.querySelector("[data-plaid-fund-status]");
+  }
+  function setStatus(node, msg, kind) {
+    if (!node) return;
+    node.textContent = msg;
+    node.setAttribute("data-pf-state", kind); // "ok" | "err" | ""
+  }
+
   document.addEventListener(
     "click",
     function (e) {
@@ -159,10 +190,12 @@
           : null;
       if (!el) return;
       e.preventDefault();
+      const statusEl = findStatus(el);
+      setStatus(statusEl, "", "");
       window.launchPlaidFunding({
         userId: el.dataset.userid,
         legalName: el.dataset.legalName,
-        amount: el.dataset.amount,
+        amount: resolveAmount(el),
         description: el.dataset.description,
         destination: {
           accountName: el.dataset.accountName,
@@ -170,11 +203,18 @@
         },
         api: el.dataset.api,
         onSuccess: function (r) {
+          setStatus(
+            statusEl,
+            "✅ You're funding $" + r.amount + " — status: " + r.status,
+            "ok"
+          );
           el.dispatchEvent(
             new CustomEvent("plaidfund:success", { bubbles: true, detail: r })
           );
         },
         onError: function (err) {
+          const d = err || {};
+          setStatus(statusEl, "⚠️ " + (d.reason || d.message || "Something went wrong"), "err");
           el.dispatchEvent(
             new CustomEvent("plaidfund:error", { bubbles: true, detail: err })
           );
