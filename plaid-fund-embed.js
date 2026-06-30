@@ -6,11 +6,10 @@
   const LINK_SDK_URL = "https://cdn.plaid.com/link/v2/stable/link-initialize.js";
 
   // Backend (plaid-fund-api Worker). Override per-page with:
-  //   window.PLAID_FUND_API = "https://plaid-fund-api.<you>.workers.dev"
-  // or on the button:  data-api="https://..."
+  //   window.PLAID_FUND_API = "https://..."   or on the button: data-api="https://..."
   const DEFAULT_API =
     (typeof window !== "undefined" && window.PLAID_FUND_API) ||
-    "http://localhost:8787";
+    "https://plaid-fund-api.trevor-ed3.workers.dev";
 
   // --- Backdrop overlay (dims page while Link is open) -----------------------
   const BACKDROP_ID = "plaid-fund-backdrop";

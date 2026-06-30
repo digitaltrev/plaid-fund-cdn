@@ -97,8 +97,9 @@
     </div>
 
     <script>
-      // Point the embed at your backend. Local dev default:
-      window.PLAID_FUND_API = "http://localhost:8787";
+      // Point the embed at the deployed Worker. For local dev, change to
+      // "http://localhost:8787" and run `wrangler dev`.
+      window.PLAID_FUND_API = "https://plaid-fund-api.trevor-ed3.workers.dev";
 
       var status = document.getElementById("status");
       document.addEventListener("plaidfund:success", function (e) {
